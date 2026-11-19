@@ -1,11 +1,13 @@
-import com.codeborne.selenide.Condition;
+import com.codeborne.selenide.DragAndDropOptions;
 import com.codeborne.selenide.Selenide;
+import com.codeborne.selenide.SelenideElement;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.*;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import static com.codeborne.selenide.Selenide.$x;
+import static com.codeborne.selenide.Condition.*;
+import static com.codeborne.selenide.Selenide.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class ThirdExampleUiTests {
@@ -15,6 +17,8 @@ public class ThirdExampleUiTests {
     public final String nameGood = "картошка";
     public final String priceGood = "2.6";
     private static Long goodId;
+    SelenideElement potatoesCart = $x(Locators.POTATOES_CART_PATH);
+    SelenideElement cartButton = $x(Locators.SHOPPING_CART_BUTTON_PATH);
 
     @BeforeEach
     void setup(){
@@ -47,7 +51,7 @@ public class ThirdExampleUiTests {
         $x(Locators.SHOPPING_CART_BUTTON_PATH).click();
         $x(Locators.MAKE_ORDER_BUTTON_PATH).click();
 
-        $x(Locators.ORDER_TOAST_PATH).shouldBe(Condition.text("Заказ принят в обработку!"));
+        $x(Locators.ORDER_TOAST_PATH).shouldBe(text("Заказ принят в обработку!"));
     }
 
     //3.2. Добавить в корзину несколько разных товаров и проверить, что общая цена в корзине считается корректно.
@@ -59,7 +63,7 @@ public class ThirdExampleUiTests {
 
         $x(Locators.SHOPPING_CART_BUTTON_PATH).click();
 
-        $x(Locators.TOTAL_PRICE_PATH).shouldBe(Condition.text("6"));
+        $x(Locators.TOTAL_PRICE_PATH).shouldBe(text("6"));
     }
 
     //3.3. Войти в админку и добавить товар. Проверить уведомление после добавления товара.
@@ -76,7 +80,7 @@ public class ThirdExampleUiTests {
         $x(Locators.PRICE_GOOD_FIELD_PATH).sendKeys(priceGood);
         $x(Locators.CREATE_GOOD_BUTTON_PATH).click();
 
-        $x(Locators.ADD_GOOD_TOAST_PATH).shouldBe(Condition.text("Товар успешно добавлен!"));
+        $x(Locators.ADD_GOOD_TOAST_PATH).shouldBe(text("Товар успешно добавлен!"));
     }
 
     //3.4. Войти в админку и отредактировать товар. Выйти на список товаров и проверить, что изменения применились.
@@ -95,7 +99,31 @@ public class ThirdExampleUiTests {
 
         $x(Locators.RETURN_TO_SITE_BUTTON_PATH).click();
 
-        $x(Locators.EDIT_PRICE_GOOD_CART_ITEM_PATH).shouldBe(Condition.text("10"));
+        $x(Locators.EDIT_PRICE_GOOD_CART_ITEM_PATH).shouldBe(text("10"));
+    }
+
+    @Order(5)
+    @Test
+    void dragAndDropItemToCartAndConfirmVisibilityTest() {
+        potatoesCart.dragAndDrop(DragAndDropOptions.to(cartButton));
+
+        $x(Locators.SHOPPING_CART_BUTTON_PATH).click();
+
+        $x(Locators.NAME_GOOD_CART_ITEM_PATH).shouldBe(text(nameGood));
+        $x(Locators.PRICE_GOOD_CART_ITEM_PATH).shouldBe(text(priceGood));
+        $x(Locators.COUNT_GOOD_CART_ITEM_PATH).shouldBe(text("1"));
+    }
+
+    @Order(6)
+    @Test
+    void deleteAddedItemFromCartAndVerifyNotDisplayedTest() {
+        $x(Locators.ADD_GOOD_TO_SHOPPING_CART_BUTTON_PATH).click();
+        $x(Locators.SHOPPING_CART_BUTTON_PATH).click();
+
+        $x(Locators.DELETE_CART_ITEM_PATH).click();
+
+        $("#cart-items").shouldNotHave(text("картошка"));
+        $("#total-price").shouldHave(exactText("0"));
     }
 
     @AfterEach

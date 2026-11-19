@@ -26,4 +26,6 @@ public class Locators {
     public static final String SAVE_BUTTON_PATH = "//*[@value='свекла']/../following-sibling::td/*[@data-action='update']";
     public static final String EDIT_PRICE_FIELD_PATH = "//*[@value='свекла']/../following-sibling::td/*[@value='3.4']";
     public static final String EDIT_PRICE_GOOD_CART_ITEM_PATH = "//*[@data-name='свекла']/*[text()='10 ₽']";
+    public static final String POTATOES_CART_PATH = "//*[@class='product-card' and @data-name='картошка']";
+    public static final String DELETE_CART_ITEM_PATH = "//*[@data-action='remove']";
 }
