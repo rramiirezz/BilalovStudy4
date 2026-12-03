@@ -1,6 +1,8 @@
 import com.codeborne.selenide.DragAndDropOptions;
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.SelenideElement;
+import com.typesafe.config.Config;
+import com.typesafe.config.ConfigFactory;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.*;
 import tools.jackson.databind.JsonNode;
@@ -12,16 +14,27 @@ import static com.codeborne.selenide.Selenide.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class ThirdExampleUiTests {
 
-    public final String login = "admin";
-    public final String password = "secret123";
-    public final String nameGood = "картошка";
-    public final String priceGood = "2.6";
+    Config config = ConfigFactory.load("config");
+
+    String login = config.getString("admin.login");
+    String password = config.getString("admin.password");
+    String nameGood = config.getString("name.good");
+    String priceGood = config.getString("price.good");
+    String baseUrl = config.getString("base.url");
+    String idEndPointPath = config.getString("endpoint.get.by.id");
+    String postEndPointPath = config.getString("endpoint.add.good");
     private static Long goodId;
     SelenideElement potatoesCart = $x(Locators.POTATOES_CART_PATH);
     SelenideElement cartButton = $x(Locators.SHOPPING_CART_BUTTON_PATH);
 
     @BeforeEach
     void setup(){
+        System.out.println("name.good: " + nameGood);
+        System.out.println("price.good: " + priceGood);
+        System.out.println("base.url: " + baseUrl);
+        System.out.println("endpoint.get.by.id: " + idEndPointPath);
+        System.out.println("endpoint.add.good: " + postEndPointPath);
+
         //Добавление товара через Api
         Object body = """
                         {
@@ -29,14 +42,13 @@ public class ThirdExampleUiTests {
                           "price": 3.4
                         }
                         """;
-        String postEndPointPath = "/goods/add";
         Response postResponse = RestApiSecondExampleTests.api.post(postEndPointPath, body);
 
         ObjectMapper mapper = new ObjectMapper();
         JsonNode responseJson = mapper.readTree(postResponse.body().asString());
         goodId = responseJson.get("data").get("id").asLong();
 
-        Selenide.open(Locators.BASE_URL);
+        Selenide.open(baseUrl);
     }
 
     /*3.1. Добавить три единицы товара в корзину и оплатить их (общая стоимость не должна превышать 300 рублей).
@@ -129,7 +141,6 @@ public class ThirdExampleUiTests {
     @AfterEach
     void tearDown(){
         // Удаление товара через Api
-        String idEndPointPath = "/goods/{id}";
         RestApiSecondExampleTests.api.delete(idEndPointPath, goodId);
 
         Selenide.closeWebDriver();

@@ -1,3 +1,5 @@
+import com.typesafe.config.Config;
+import com.typesafe.config.ConfigFactory;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.openqa.selenium.By;
@@ -8,16 +10,22 @@ import org.openqa.selenium.chrome.ChromeDriver;
 public class SeleniumTests {
 
     WebDriver driver;
+    Config config = ConfigFactory.load("config");
 
-    public final String login = "admin";
-    public final String password = "secret123";
-    public final String nameGood = "картошка";
-    public final String priceGood = "2.6";
+    String login = config.getString("admin.login");
+    String password = config.getString("admin.password");
+    String nameGood = config.getString("name.good");
+    String priceGood = config.getString("price.good");
+    String baseUrl = config.getString("base.url");
 
     @BeforeEach
     void setup(){
+        System.out.println("name.good: " + nameGood);
+        System.out.println("price.good: " + priceGood);
+        System.out.println("base.url: " + baseUrl);
+
         driver = new ChromeDriver();
-        driver.get(Locators.BASE_URL);
+        driver.get(baseUrl);
     }
 
     //Добавить товар через админку, выйти на витрину и проверить, что товар отображается.

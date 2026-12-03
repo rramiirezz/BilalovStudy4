@@ -1,5 +1,4 @@
 public class Locators {
-    public static final String BASE_URL = "http://localhost:8080";
     public static final String NAME_GOOD_FIELD_PATH = "//*[@id='n-name']";
     public static final String PRICE_GOOD_FIELD_PATH = "//*[@id='n-price']";
     public static final String CREATE_GOOD_BUTTON_PATH = "//*[@id='add-btn']";

@@ -1,3 +1,5 @@
+import com.typesafe.config.Config;
+import com.typesafe.config.ConfigFactory;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.assertj.core.api.Assertions;
@@ -13,10 +15,12 @@ public class RestApiSecondExampleTests {
 
     public record Request (String name, double price) {}
 
+    Config config = ConfigFactory.load("config");
+
     private final String nameGood = "fish";
     private final double priceGood = 5.7;
-    private final String idEndPointPath = "/goods/{id}";
-    private final String postEndPointPath = "/goods/add";
+    String idEndPointPath = config.getString("endpoint.get.by.id");
+    String postEndPointPath = config.getString("endpoint.add.good");
     private static Long goodId;
 
     static RestApiBuilder api = new RestApiBuilder();

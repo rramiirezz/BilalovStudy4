@@ -1,3 +1,5 @@
+import com.typesafe.config.Config;
+import com.typesafe.config.ConfigFactory;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.assertj.core.api.Assertions;
@@ -12,11 +14,15 @@ public class RestApiFirstExampleTests {
 
     public record Request (String name, double price) {}
 
+    Config config = ConfigFactory.load("config");
+
     private final String nameFirstGood = "cake";
     private final String nameSecondGood = "pie";
     private final double priceFirstGood = 12.5;
     private final double priceSecondGood = 2.3;
-    private final String endPointPath = "/goods/list";
+    String getEndPointPath = config.getString("endpoint.list");
+    String postEndPointPath = config.getString("endpoint.add.good");
+    String baseUrl = config.getString("base.url");
 
     static RestApiBuilder api = new RestApiBuilder();
     static RequestSpecification spec = api.requestSpecification;
@@ -26,11 +32,11 @@ public class RestApiFirstExampleTests {
     @Order(1)
     void emptyGoodsListTest(){
         given()
-                .baseUri("http://localhost:8080")
+                .baseUri(baseUrl)
                 .queryParam("page",0)
                 .queryParam("size", 500)
                 .when()
-                .get(endPointPath)
+                .get(getEndPointPath)
                 .then()
                 .statusCode(200)
                 .body("goods", empty());
@@ -45,7 +51,7 @@ public class RestApiFirstExampleTests {
                 .queryParam("page",0)
                 .queryParam("size", 500)
                 .when()
-                .get(endPointPath)
+                .get(getEndPointPath)
                 .then()
                 .statusCode(200)
                 .body("goods", empty());
@@ -61,7 +67,7 @@ public class RestApiFirstExampleTests {
                 .contentType("application/json")
                 .body(new RestApiFirstExampleTests.Request(nameFirstGood, priceFirstGood))
                 .when()
-                .post("/goods/add")
+                .post(postEndPointPath)
                 .then()
                 .statusCode(200);
 
@@ -69,7 +75,7 @@ public class RestApiFirstExampleTests {
                 .spec(spec)
                 .queryParam("size", 500)
                 .when()
-                .get("/goods/list")
+                .get(getEndPointPath)
                 .then()
                 .statusCode(200)
                 .body("goods.name", hasItem(nameFirstGood))
@@ -86,7 +92,7 @@ public class RestApiFirstExampleTests {
                 .contentType("application/json")
                 .body(new RestApiFirstExampleTests.Request(nameSecondGood, priceSecondGood))
                 .when()
-                .post("/goods/add");
+                .post(postEndPointPath);
         Assertions.assertThat(postResponse.statusCode())
                 .as("Код ответа должен быть 200")
                 .isEqualTo(200);
@@ -95,7 +101,7 @@ public class RestApiFirstExampleTests {
                 .spec(spec)
                 .queryParam("size", 500)
                 .when()
-                .get("/goods/list");
+                .get(getEndPointPath);
         getResponse.then().log().all();
         Assertions.assertThat(getResponse.statusCode())
                 .as("Код ответа должен быть 200")

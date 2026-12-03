@@ -1,5 +1,7 @@
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selenide;
+import com.typesafe.config.Config;
+import com.typesafe.config.ConfigFactory;
 import org.junit.jupiter.api.*;
 
 import static com.codeborne.selenide.Selenide.$x;
@@ -8,16 +10,23 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class SelenideTests {
 
-    public final String login = "admin";
-    public final String password = "secret123";
-    public final String nameGood = "картошка";
-    public final String priceGood = "2.6";
+    Config config = ConfigFactory.load("config");
+
+    String login = config.getString("admin.login");
+    String password = config.getString("admin.password");
+    String nameGood = config.getString("name.good");
+    String priceGood = config.getString("price.good");
+    String baseUrl = config.getString("base.url");
     public final String expensiveNameGood = "манго";
     public final String expensivePriceGood = "305";
 
     @BeforeEach
     void setup(){
-        Selenide.open(Locators.BASE_URL);
+        System.out.println("name.good: " + nameGood);
+        System.out.println("price.good: " + priceGood);
+        System.out.println("base.url: " + baseUrl);
+
+        Selenide.open(baseUrl);
     }
 
     //Добавить товар через админку, выйти на витрину и проверить, что товар отображается.

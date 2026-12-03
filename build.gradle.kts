@@ -18,6 +18,7 @@ dependencies {
     testImplementation("org.assertj:assertj-core:3.27.7")
     testImplementation("io.rest-assured:rest-assured:6.0.1")
     testImplementation("tools.jackson.core:jackson-databind:3.2.3")
+    implementation("com.typesafe:config:1.4.2")
 }
 
 tasks.test {
